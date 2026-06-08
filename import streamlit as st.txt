@@ -1,0 +1,96 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+
+# 1. ตั้งค่าหน้าเพจและธีมสี (ฟ้า ขาว น้ำเงิน)
+st.set_page_config(page_title="WanderSiam Guide Review KPI", layout="wide")
+
+# Custom CSS สำหรับปรับแต่งสีพื้นหลังและตัวอักษร
+st.markdown("""
+    <style>
+    .main {background-color: #F0F8FF;} /* สีฟ้าอ่อนสุด (Alice Blue) */
+    h1, h2, h3 {color: #000080;} /* สีน้ำเงินเข้ม (Navy) */
+    .stMetric {background-color: #FFFFFF; padding: 15px; border-radius: 10px; box-shadow: 2px 2px 5px rgba(0,0,0,0.1);}
+    </style>
+    """, unsafe_allow_html=True)
+
+st.title("📊 WanderSiam Guide Review KPI | OP Team Snapshot")
+st.markdown("**Period:** 1-7 June 2026 | **Target KPI:** 4.8 ➡️ 4.9 | **Theme:** 🔵 Navy 🟦 Blue ⬜ White")
+st.markdown("---")
+
+# 2. ข้อมูลดิบ (Data Preparation)
+kpi_data = {
+    "Total Bookings": 113,
+    "Total Reviews": 67,
+    "5-Star Reviews": "65 (97.0%)",
+    "Review Conversion": "59.3%"
+}
+
+guide_data = {
+    "Guide": ["Ken1", "Nicky", "Wan", "John", "Anna", "Paula", "Nan CNX", "Jane CNX", "Joyce", "Paew", "Saman CNX", "Paul", "Joe", "Johann", "Jimmy", "Coconut", "Amy CNX", "Bright CNX", "Kungnang CNX"],
+    "Bookings": [5, 8, 6, 1, 1, 7, 5, 9, 8, 6, 6, 12, 4, 4, 3, 3, 2, 1, 1],
+    "Reviews": [24, 8, 6, 1, 1, 5, 3, 5, 4, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0]
+}
+df_guides = pd.DataFrame(guide_data)
+df_guides["Conversion (%)"] = (df_guides["Reviews"] / df_guides["Bookings"]) * 100
+df_guides["Conversion (%)"] = df_guides["Conversion (%)"].round(1)
+
+# 3. ส่วนที่ 1: Executive Summary (KPIs)
+st.subheader("1. 📈 Executive Overview: The Path to 4.9")
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Total Bookings", kpi_data["Total Bookings"])
+col2.metric("Total Reviews", kpi_data["Total Reviews"])
+col3.metric("5-Star Reviews", kpi_data["5-Star Reviews"], "Excellent")
+col4.metric("Review Conversion", kpi_data["Review Conversion"], "Target: 40%")
+st.markdown("<br>", unsafe_allow_html=True)
+
+# 4. ส่วนที่ 2: กราฟ Booking vs Review by Guide
+st.subheader("2. 🧑‍💼 Guide Performance Matrix (Booking vs. Review)")
+fig = go.Figure()
+
+# เพิ่มแท่ง Bookings (สีฟ้า)
+fig.add_trace(go.Bar(
+    x=df_guides['Guide'], y=df_guides['Bookings'],
+    name='Total Bookings', marker_color='#4169E1' # Royal Blue
+))
+
+# เพิ่มแท่ง Reviews (สีน้ำเงินเข้ม)
+fig.add_trace(go.Bar(
+    x=df_guides['Guide'], y=df_guides['Reviews'],
+    name='Reviews', marker_color='#000080' # Navy
+))
+
+fig.update_layout(
+    barmode='group',
+    xaxis_tickangle=-45,
+    plot_bgcolor='#FFFFFF',
+    paper_bgcolor='#F0F8FF',
+    font=dict(color='#000080'),
+    legend=dict(x=0.85, y=1.1)
+)
+st.plotly_chart(fig, use_container_width=True)
+
+# 5. ส่วนที่ 3: Deep Dive & Action Plan
+col_text1, col_text2 = st.columns(2)
+
+with col_text1:
+    st.markdown("### 🔍 3-Star Review (Priority Risk)")
+    st.info("""
+    **Date:** 5 Jun 2026 | **Guide:** [DATA GAP] | **Tour:** Damnoen Saduak & Maeklong\n
+    *"...The tour felt rushed... We were asked to return within 40 minutes... the guide did not provide much historical or cultural information and even slept in the car on the way back..."*
+    \n**Root Cause:** Poor Pace Management (เร่งเวลา) & Lack of Storytelling (ไกด์หลับบนรถ/ไม่เล่าเรื่อง)
+    """)
+
+with col_text2:
+    st.markdown("### 🚀 Operations Action Plan")
+    st.warning("""
+    1. **Urgent Data Audit:** หาตัวไกด์ทัวร์ Damnoen Saduak วันที่ 5 มิ.ย. ด่วนเพื่อทำ Feedback\n
+    2. **Investigate Ken1:** ตรวจสอบบั๊กระบบ CRM ที่ยอดรีวิว Ken1 พุ่งสูงกว่า Booking ถึง 480%\n
+    3. **Follow up Paul (G3):** ยอดจอง 12 ครั้งแต่ได้แค่ 1 รีวิว (Conversion 8.3%) ต้องโค้ชชิ่งเรื่องการขอรีวิว\n
+    4. **System Upgrade:** บังคับใส่ Booking ID / Guide ID เพื่ออุดรอยรั่วข้อมูล
+    """)
+
+# แสดงตารางข้อมูลดิบ
+with st.expander("📊 ดูข้อมูลตารางไกด์ทั้งหมด (Data Table)"):
+    st.dataframe(df_guides.style.background_gradient(subset=['Conversion (%)'], cmap='Blues'))
